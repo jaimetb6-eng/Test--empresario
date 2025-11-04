@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Test: ¿Qué tan emprendedor eres?</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      width: 90%;
+      max-width: 550px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.2);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+    .question {
+      margin-bottom: 25px;
+      animation: fadeIn 0.5s ease;
+    }
+    .option {
+      display: block;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .option:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+    button {
+      background-color: #ffcb05;
+      color: #333;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      background-color: #fff;
+    }
+    #result {
+      display: none;
+      font-size: 1.2rem;
+      margin-top: 20px;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(10px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>¿Qué tan emprendedor eres?</h1>
+    <div id="quiz"></div>
+    <button id="nextBtn">Siguiente</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        question: "1️⃣ ¿Qué harías si tuvieras una gran idea?",
+        options: [
+          { text: "La anoto y veo si alguien más la hace primero.", score: 1 },
+          { text: "La comento con mis amigos a ver qué opinan.", score: 2 },
+          { text: "Empiezo ya, aunque no tenga todo claro.", score: 3 },
+        ]
+      },
+      {
+        question: "2️⃣ ¿Cómo te llevas con el riesgo?",
+        options: [
+          { text: "Prefiero lo seguro, el riesgo me estresa.", score: 1 },
+          { text: "Depende del momento y del impacto.", score: 2 },
+          { text: "¡Me encanta! Sin riesgo no hay historia.", score: 3 },
+        ]
+      },
+      {
+        question: "3️⃣ ¿Qué harías si un proyecto falla?",
+        options: [
+          { text: "Lo olvido y busco otra cosa.", score: 1 },
+          { text: "Analizo qué salió mal y lo intento diferente.", score: 2 },
+          { text: "Lo veo como un paso más hacia el éxito.", score: 3 },
+        ]
+      },
+      {
+        question: "4️⃣ ¿Qué te motiva más?",
+        options: [
+          { text: "Tener estabilidad y un buen sueldo.", score: 1 },
+          { text: "Crecer profesionalmente y aprender.", score: 2 },
+          { text: "Crear algo propio que impacte al mundo.", score: 3 },
+        ]
+      },
+      {
+        question: "5️⃣ Si te dicen que tu idea no funcionará...",
+        options: [
+          { text: "Les creo, seguro saben más que yo.", score: 1 },
+          { text: "Lo pienso, pero sigo adelante si lo siento bien.", score: 2 },
+          { text: "Eso me motiva aún más a demostrar lo contrario.", score: 3 },
+        ]
+      },
+      {
+        question: "6️⃣ ¿Cómo manejas el trabajo en equipo?",
+        options: [
+          { text: "Prefiero trabajar solo, así evito conflictos.", score: 1 },
+          { text: "Trabajo en grupo si es necesario.", score: 2 },
+          { text: "Me encanta colaborar y liderar si hace falta.", score: 3 },
+        ]
+      },
+      {
+        question: "7️⃣ ¿Qué haces cuando tienes que aprender algo nuevo?",
+        options: [
+          { text: "Lo dejo para otro momento.", score: 1 },
+          { text: "Busco un tutorial o alguien que me ayude.", score: 2 },
+          { text: "Investigo, practico y aprendo hasta dominarlo.", score: 3 },
+        ]
+      },
+      {
+        question: "8️⃣ ¿Cómo reaccionas ante los cambios o imprevistos?",
+        options: [
+          { text: "Me cuesta adaptarme, prefiero lo planificado.", score: 1 },
+          { text: "Me adapto, aunque me incomode un poco.", score: 2 },
+          { text: "¡Me encantan los cambios! Son nuevas oportunidades.", score: 3 },
+        ]
+      }
+    ];
+
+    const quiz = document.getElementById('quiz');
+    const nextBtn = document.getElementById('nextBtn');
+    const result = document.getElementById('result');
+    let currentQuestion = 0;
+    let score = 0;
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      quiz.innerHTML = `
+        <div class="question">
+          <h3>${q.question}</h3>
+          ${q.options.map((opt) => 
+            `<div class="option" data-score="${opt.score}">${opt.text}</div>`
+          ).join('')}
+        </div>
+      `;
+
+      document.querySelectorAll('.option').forEach(option => {
+        option.addEventListener('click', () => {
+          document.querySelectorAll('.option').forEach(o => {
+            o.style.background = 'rgba(255,255,255,0.2)';
+            o.style.color = '#fff';
+          });
+          option.style.background = '#ffcb05';
+          option.style.color = '#333';
+          nextBtn.dataset.selected = option.dataset.score;
+        });
+      });
+    }
+
+    nextBtn.addEventListener('click', () => {
+      const selectedScore = nextBtn.dataset.selected;
+      if (!selectedScore) return alert("Selecciona una opción antes de continuar.");
+      score += parseInt(selectedScore);
+      currentQuestion++;
+      nextBtn.dataset.selected = null;
+
+      if (currentQuestion < quizData.length) {
+        loadQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    function showResult() {
+      const percentage = Math.round((score / (quizData.length * 3)) * 100);
+      let message = "";
+
+      if (percentage <= 40) message = "Tienes alma tranquila, pero podrías ser un gran emprendedor si te lo propones.";
+      else if (percentage <= 70) message = "¡Vas por buen camino! Tienes una mente curiosa y con potencial emprendedor.";
+      else message = "🔥 ¡Eres 100% emprendedor! Nada te detiene y siempre buscas nuevas oportunidades.";
+
+      quiz.style.display = "none";
+      nextBtn.style.display = "none";
+      result.style.display = "block";
+      result.innerHTML = `<strong>Tu nivel de emprendimiento:</strong> ${percentage}% <br><br>${message}`;
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
